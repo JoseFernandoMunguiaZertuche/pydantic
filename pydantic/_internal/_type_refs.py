@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sys
 from enum import Enum
-from typing import TYPE_CHECKING, Any, cast, get_args, get_origin
+from typing import TYPE_CHECKING, Any, TypeVar, cast, get_args, get_origin
 
 from typing_extensions import Sentinel, TypeAliasType
 
@@ -125,4 +125,13 @@ def type_alias_type_ref(type_: TypeAliasType) -> str:
     else:
         type_ref = f'{module_name}.{origin.__name__}:{id(origin)}'
 
-    return f'{type_ref}{_args_ref(get_args(type_))}'
+    args = []
+    for arg in get_args(type_):
+        if isinstance(arg, TypeVar):
+            try:
+                if arg.has_default():
+                    arg = arg.__default__
+            except AttributeError:
+                pass
+        args.append(arg)
+    return f'{type_ref}{_args_ref(tuple(args))}'

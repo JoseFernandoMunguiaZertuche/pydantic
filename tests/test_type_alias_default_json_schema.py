@@ -1,3 +1,4 @@
+import pytest
 from pydantic import BaseModel, TypeAdapter
 
 
@@ -33,3 +34,18 @@ def test_bare_type_alias_uses_default_argument() -> None:
 def test_bare_generic_model_uses_default_argument() -> None:
     schema = G.model_json_schema()
     assert set(schema['$defs']) == {'B_int_'}
+
+
+def test_explicit_generic_argument_overrides_typevar_default() -> None:
+    from typing import Any
+
+    from pydantic import ValidationError
+
+    class Base[T = Any](BaseModel):
+        x: T
+
+    class Child[T = Any](Base[T]):
+        pass
+
+    with pytest.raises(ValidationError):
+        Child[int](x='not an int')

@@ -299,9 +299,6 @@ def get_model_typevars_map(cls: type[BaseModel]) -> dict[TypeVar, Any]:
     origin = generic_metadata['origin']
     args = generic_metadata['args']
     if not args:
-        parameters = generic_metadata.get('parameters') or getattr(cls, '__parameters__', ())
-        if parameters:
-            return _map_type_parameters(cls, parameters, ())
         # No need to go into `iter_contained_typevars`:
         return {}
     return dict(zip(iter_contained_typevars(origin), args, strict=True))
